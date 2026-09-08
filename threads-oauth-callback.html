@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads OAuth Callback — LifeOS Azami</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.callback-box { padding: 1rem; border: 1px solid #e5e5e5; border-radius: 8px; background: #f7f7f7; overflow-wrap: anywhere; }
+.callback-label { font-weight: 600; margin-bottom: .35rem; }
+.callback-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; white-space: pre-wrap; }
+button { margin-top: .75rem; padding: .55rem .8rem; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+.notice { margin-top: 1.25rem; padding: .85rem 1rem; border-left: 3px solid #0b5fff; background: #f5f8ff; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="privacy.html">Privacy Policy</a><a href="data-deletion.html">Data Deletion</a></nav>
+
+<h1>Threads OAuth Callback — LifeOS Azami</h1>
+<p class="updated"><em>Development/test callback for the LifeOS Azami Threads API integration.</em></p>
+
+<p id="status">Reading the authorization response…</p>
+
+<div id="success" hidden>
+  <div class="callback-box">
+    <div class="callback-label">Authorization code</div>
+    <div id="code" class="callback-value"></div>
+    <button id="copy-code" type="button">Copy code</button>
+  </div>
+  <p id="state-row"><strong>State:</strong> <span id="state"></span></p>
+  <div class="notice">This page does not exchange the authorization code for an access token and does not transmit it anywhere. For development testing, copy the one-time code only into the trusted LifeOS Azami setup flow.</div>
+</div>
+
+<div id="failure" hidden>
+  <div class="callback-box">
+    <div class="callback-label">Authorization error</div>
+    <div id="error" class="callback-value"></div>
+  </div>
+</div>
+
+<p>Contact: <span class="contact">lifeosazami@gmail.com</span></p>
+
+<footer>LifeOS Azami</footer>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  const error = params.get('error');
+  const errorReason = params.get('error_reason');
+  const errorDescription = params.get('error_description');
+
+  const status = document.getElementById('status');
+  if (code) {
+    status.textContent = 'Threads authorization completed. A one-time authorization code was returned.';
+    document.getElementById('code').textContent = code;
+    document.getElementById('state').textContent = state || '(not provided)';
+    document.getElementById('success').hidden = false;
+    document.getElementById('copy-code').addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(code);
+        this.textContent = 'Copied';
+      } catch (_) {
+        this.textContent = 'Copy failed — select the code manually';
+      }
+    });
+    return;
+  }
+
+  status.textContent = 'Threads authorization did not return an authorization code.';
+  const parts = [error, errorReason, errorDescription].filter(Boolean);
+  document.getElementById('error').textContent = parts.length ? parts.join('\n') : 'No OAuth parameters were returned.';
+  document.getElementById('failure').hidden = false;
+})();
+</script>
+</body>
+</html>
